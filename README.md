@@ -1,14 +1,12 @@
-# 🦷 Mr. Dentist — Clinic Management System
+# 🦷 Mr. Dentist — Clinic Management API
 
 <div align="center">
 
-**A full-stack, enterprise-grade dental clinic management platform built with React, Node.js, Express, and MongoDB.**
+**A backend REST API for a dental clinic management system built with Node.js, Express, and MongoDB.**
 
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-5.x-000000?logo=express)](https://expressjs.com/)
-[![React](https://img.shields.io/badge/React-19.x-61DAFB?logo=react)](https://react.dev/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb)](https://www.mongodb.com/atlas)
-[![License](https://img.shields.io/badge/License-Private-red)](#)
 
 </div>
 
@@ -26,14 +24,12 @@
 - [Usage](#usage)
 - [Project Structure](#project-structure)
 - [API Reference](#api-reference)
-- [Contributing](#contributing)
-- [License](#license)
 
 ---
 
 ## Overview
 
-Mr. Dentist is a multi-branch dental clinic management system that digitises the patient journey — from registration and doctor discovery through appointment booking and post-visit reviews. The platform enforces role-based access control (Patient, Doctor, Admin) across every endpoint and features a shift-based scheduling engine with database-level double-booking prevention.
+Mr. Dentist is a multi-branch dental clinic management REST API that handles the full patient journey — from registration and doctor discovery through appointment booking and post-visit reviews. The API enforces role-based access control (Patient, Doctor, Admin) across every endpoint and features a shift-based scheduling engine with database-level double-booking prevention.
 
 ---
 
@@ -55,11 +51,11 @@ Mr. Dentist is a multi-branch dental clinic management system that digitises the
 
 | Layer | Technologies |
 |-------|-------------|
-| **Frontend** | React 19, Vite 8, React Router 7, Formik, Yup, Axios, Bootstrap 5 |
-| **Backend** | Node.js 18+, Express 5, Mongoose 9, JWT, bcrypt |
-| **Database** | MongoDB Atlas (Replica Set) |
+| **API** | Node.js 18+, Express 5 |
+| **Database** | MongoDB Atlas (Replica Set), Mongoose 9 |
+| **Auth** | JWT, bcrypt |
 | **Cloud** | Cloudinary (image storage) |
-| **Dev Tools** | Nodemon, ESLint, Vite Dev Server |
+| **Dev Tools** | Nodemon |
 
 ---
 
@@ -67,9 +63,6 @@ Mr. Dentist is a multi-branch dental clinic management system that digitises the
 
 ```
 ┌─────────────────────────────────────────────┐
-│           Presentation Layer                │
-│   React SPA · Vite · React Router · Formik  │
-├─────────────────────────────────────────────┤
 │             Service Layer                   │
 │   Routes → Middleware → Controllers         │
 │   (JWT Auth · RBAC · Rate Limit · Errors)   │
@@ -95,58 +88,46 @@ Mr. Dentist is a multi-branch dental clinic management system that digitises the
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-org/Mr.Dentist.git
-cd Mr.Dentist
+git clone https://github.com/OmarElsheikh7/Mr.Dentist-API.git
+cd Mr.Dentist-API
 ```
 
-### 2. Install Backend Dependencies
+### 2. Install Dependencies
 
 ```bash
 npm install
-```
-
-### 3. Install Frontend Dependencies
-
-```bash
-cd PresentationLayer
-npm install
-cd ..
 ```
 
 ---
 
 ## Configuration
 
-### Environment Variables
-
-Create a `.env` file in the project root with the following variables:
+Create a `.env` file in the project root:
 
 ```env
 # Server
 PORT=5000
 
 # Database
-MONGO_URL=mongodb://username:password@host1:27017,host2:27017,host3:27017/?ssl=true&replicaSet=atlas-xxxxx-shard-0&authSource=admin&appName=ClinicSystem
+MONGO_URL=mongodb://username:password@host1:27017,.../?replicaSet=atlas-xxxxx&authSource=admin
 
 # Authentication
 JWT_SECRET=your_strong_secret_key_here
 JWT_EXPIRES_IN=7d
 
-# Cloudinary (for profile picture uploads)
+# Cloudinary
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_SECRET_KEY=your_api_secret
 ```
 
-> ⚠️ **Important:** Never commit the `.env` file. It is already listed in `.gitignore`.
+> ⚠️ **Never commit `.env`.** It is already listed in `.gitignore`.
 
 ---
 
 ## Usage
 
-### Running the Backend
-
-**Development mode** (with hot-reload via Nodemon):
+**Development mode** (with hot-reload):
 
 ```bash
 npm run dev
@@ -160,62 +141,46 @@ npm start
 
 The API server starts on `http://localhost:5000`.
 
-### Running the Frontend
-
-```bash
-cd PresentationLayer
-npm run dev
-```
-
-The Vite dev server starts on `http://localhost:5173` (default).
-
 ### Available Scripts
-
-#### Backend (`/`)
 
 | Script | Command | Description |
 |--------|---------|-------------|
 | `dev` | `nodemon Index.js` | Start dev server with auto-reload |
 | `start` | `node Index.js` | Start production server |
 
-#### Frontend (`/PresentationLayer`)
-
-| Script | Command | Description |
-|--------|---------|-------------|
-| `dev` | `vite` | Start Vite dev server |
-| `build` | `vite build` | Build for production |
-| `preview` | `vite preview` | Preview production build locally |
-| `lint` | `eslint .` | Run ESLint for code quality |
-
 ---
 
 ## Project Structure
 
 ```
-Mr.Dentist/
+Mr.Dentist-API/
 ├── Index.js                     # Entry point
-├── package.json                 # Backend dependencies
+├── package.json                 # Dependencies
 ├── .env                         # Environment config (not committed)
 ├── enums/
-│   └── shift.enum.js            # Shift definitions
+│   └── shift.enum.js            # Shift definitions (Morning/Afternoon/Night)
 ├── DataAccessLayer/
-│   ├── Helper/SlotsHelper.js    # Slot generation
+│   ├── Helper/
+│   │   └── SlotsHelper.js       # Slot generation logic
 │   ├── Models/                  # Mongoose schemas
-│   └── Repositories/            # Data access functions
+│   │   ├── User.js
+│   │   ├── Doctor.js
+│   │   ├── Patient.js
+│   │   ├── Appointment.js
+│   │   ├── Review.js
+│   │   └── ClinicBranch.js
+│   └── Repositories/            # DB query functions
+│       ├── UserRepository.js
+│       ├── DoctorRepository.js
+│       ├── PatientRepository.js
+│       ├── AppointmentRepository.js
+│       ├── ReviewRepository.js
+│       └── ClinicBranchRepository.js
 ├── ServiceLayer/
-│   ├── Controllers/             # Request handlers
-│   ├── Helpers/                 # Auth & Cloudinary utils
+│   ├── Controllers/             # Request/response handlers
+│   ├── Helpers/                 # JWT & Cloudinary utilities
 │   ├── Middleware/              # Auth & error middleware
 │   └── Routes/                  # Express route definitions
-├── PresentationLayer/           # React frontend
-│   ├── src/
-│   │   ├── components/          # Reusable UI components
-│   │   ├── context/             # Auth context provider
-│   │   ├── hooks/               # Custom React hooks
-│   │   ├── pages/               # Page components
-│   │   ├── services/            # API service functions
-│   │   └── utils/               # Validation schemas
-│   └── vite.config.js
 └── docs/                        # Project documentation
 ```
 
@@ -225,64 +190,14 @@ Mr.Dentist/
 
 | Group | Base Path | Key Endpoints |
 |-------|-----------|---------------|
-| **Auth** | `/api/auth` | `POST /register`, `POST /login`, `GET /profile`, `PUT /profile` |
-| **Doctors** | `/api/doctors` | `GET /`, `GET /:id`, `POST /` (admin), `PUT /:id`, `DELETE /:id` (admin) |
-| **Patients** | `/api/patients` | `POST /`, `GET /:id`, `PUT /:id`, `DELETE /:id` (all admin) |
-| **Branches** | `/api/clinicBranches` | Full CRUD (admin only) |
-| **Appointments** | `/api/appointments` | `POST /:id` (book), `POST /Availableslots/:id`, `GET /patient/appointments` |
+| **Auth** | `/api/auth` | `POST /register`, `POST /login`, `GET /profile`, `PUT /profile`, `PATCH /profile/updatepassword`, `PUT /profile/upload-picture` |
+| **Doctors** | `/api/doctors` | `GET /`, `GET /:id`, `POST /` (admin), `PUT /:id`, `DELETE /:id` (admin), `GET /reviews` (doctor) |
+| **Patients** | `/api/patients` | `POST /`, `GET /:id`, `PUT /:id`, `DELETE /:id` (admin), `GET /reviews` (patient) |
+| **Branches** | `/api/clinicBranches` | `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id` (admin only) |
+| **Appointments** | `/api/appointments` | `POST /:id` (book), `POST /Availableslots/:id`, `GET /patient/appointments`, `GET /doctor/appointments`, `PUT /:id`, `DELETE /:id` (admin) |
 | **Reviews** | `/api/reviews` | `POST /:id` (create), `PUT /:id` (update) |
 
-> 📖 Full API documentation with sample requests/responses is available in [`docs/05-api-documentation.md`](docs/05-api-documentation.md).
-
----
-
-## Contributing
-
-### Git Workflow
-
-This project follows a **feature-branch workflow**:
-
-1. **Create a branch** from `main` for each feature or fix:
-   ```bash
-   git checkout -b feature/appointment-reminders
-   ```
-
-2. **Commit with descriptive messages** following conventional commits:
-   ```bash
-   git commit -m "feat(appointments): add email reminder 24h before slot"
-   git commit -m "fix(auth): normalize email to lowercase on login"
-   git commit -m "docs(readme): update installation instructions"
-   ```
-
-3. **Push and open a Pull Request** targeting `main`:
-   ```bash
-   git push origin feature/appointment-reminders
-   ```
-
-4. **Code review** — at least one approval required before merging.
-
-5. **Merge** via squash-and-merge to keep `main` history clean.
-
-### Branch Naming Conventions
-
-| Prefix | Purpose | Example |
-|--------|---------|---------|
-| `feature/` | New functionality | `feature/patient-notifications` |
-| `fix/` | Bug fixes | `fix/slot-overlap-validation` |
-| `docs/` | Documentation only | `docs/api-swagger-spec` |
-| `refactor/` | Code restructuring | `refactor/repository-pattern` |
-
-### Code Style
-
-- Run `eslint .` in the frontend before committing.
-- Follow the existing layered architecture — controllers should not access Mongoose models directly.
-- Use MongoDB transactions for any operation spanning multiple collections.
-
----
-
-## License
-
-This project is **private and proprietary**. All rights reserved.
+> 📖 Full API documentation is available in [`docs/05-api-documentation.md`](docs/05-api-documentation.md).
 
 ---
 
